@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🛒 Tienda Don Cuco - ¡BIP! BIP! (Sonido fuerte) 🧺</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', cursive, sans-serif;
+            background: linear-gradient(145deg, #6ec8e0 0%, #ffdd99 100%);
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        @keyframes saltar {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes moverCola {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            75% { transform: rotate(-15deg); }
+        }
+        @keyframes flotarSuave {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes rebote {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes temblor {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        @keyframes bipAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); background: #ffeb3b; }
+            100% { transform: scale(1); }
+        }
+        @keyframes bipHeader {
+            0% { background: linear-gradient(135deg, #f39c12, #e67e22); }
+            50% { background: linear-gradient(135deg, #ffeb3b, #ff9800); text-shadow: 0 0 5px white; }
+            100% { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        }
+
+        .item-volador {
+            position: fixed;
+            z-index: 9999;
+            font-size: 2.8rem;
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .sound-activator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            animation: saltar 0.5s infinite;
+            font-family: inherit;
+        }
+        .sound-activator:active { transform: scale(0.95); }
+        .sound-activator.activo {
+            background: linear-gradient(135deg, #2ed573, #26de81);
+            animation: none;
+        }
+
+        .tienda {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffaf2;
+            border-radius: 60px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
+            overflow: visible;
+            border: 4px solid #ffb347;
+        }
+
+        .don-cuco-header {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            padding: 15px 20px;
+            text-align: center;
+            color: white;
+            text-shadow: 3px 3px 0 #b45f06;
+            border-bottom: 5px solid #ffe0a3;
+            transition: all 0.1s ease;
+        }
+        .don-cuco-header.bip-anim {
+            animation: bipHeader 0.15s ease;
+        }
+        .don-cuco-header h1 {
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .don-cuco-header h1::before { content: "🏪"; font-size: 2.5rem; animation: saltar 0.8s infinite; }
+        .don-cuco-header h1::after { content: "🐕"; font-size: 2.2rem; animation: moverCola 1s infinite; }
+        .reto-badge {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            margin-top: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .contenido-tienda {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .productos-zona {
+            flex: 2.5;
+            min-width: 280px;
+        }
+        .productos-zona h2 {
+            text-align: center;
+            background: #ffedd5;
+            display: inline-block;
+            width: auto;
+            padding: 8px 25px;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #d35400;
+        }
+        .instruccion {
+            text-align: center;
+            background: #ffe8c7;
+            padding: 8px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #b85c00;
+            border: 2px dashed #ffaa55;
+        }
+
+        .grilla-productos {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .tarjeta-producto {
+            background: white;
+            border-radius: 40px;
+            padding: 12px 8px;
+            text-align: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+            border: 3px solid #ffe0b5;
+            animation: flotarSuave 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+        .tarjeta-producto:active { transform: scale(0.98); }
+        .tarjeta-producto.bip-boton {
+            animation: bipAnim 0.15s ease;
+        }
+
+        .imagen-producto {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 30px;
+            margin: 0 auto 8px;
+            display: block;
+            border: 3px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .nombre-producto {
+            font-size: 1rem;
+            font-weight: bold;
+            background: #ffe6b3;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin: 5px 0;
+            color: #c45c00;
+        }
+        .precio {
+            font-size: 1.1rem;
+            background: #f5dbaa;
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 30px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        .control-cantidad {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .control-cantidad button {
+            background: #ffb347;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            width: 38px;
+            height: 38px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 3px 0 #b45f06;
+            transition: 0.05s linear;
+        }
+        .control-cantidad button:active { transform: translateY(2px); box-shadow: 0 1px 0 #b45f06; }
+        .cantidad-input {
+            width: 55px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid #ffcd94;
+            border-radius: 30px;
+            padding: 6px;
+            font-family: inherit;
+            background: white;
+        }
+        .subtotal-producto {
+            background: #f7ede0;
+            border-radius: 30px;
+            padding: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .resumen-zona {
+            flex: 1.2;
+            min-width: 290px;
+            background: #fff5e6;
+            border-radius: 45px;
+            padding: 15px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+            border: 3px solid #ffcc88;
+            align-self: flex-start;
+            position: sticky;
+            top: 20px;
+        }
+        .resumen-caja {
+            background: white;
+            border-radius: 40px;
+            padding: 18px;
+        }
+
+        .titulo-resumen {
+            font-size: 1.4rem;
+            background: #ffdd99;
+            border-radius: 40px;
+            padding: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .cesta-container {
+            background: #f7e5c2;
+            border-radius: 50px;
+            padding: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            border: 3px dashed #ffaa55;
+            transition: all 0.2s;
+        }
+        .cesta-icono {
+            font-size: 3rem;
+            display: inline-block;
+            animation: saltar 1s infinite;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+        .cesta-texto {
+            font-weight: bold;
+            color: #b85c00;
+            margin-top: 5px;
+            font-size: 0.85rem;
+        }
+        .cesta-particulas {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 10px;
+            min-height: 55px;
+            max-height: 70px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        .mini-item {
+            font-size: 1.2rem;
+            animation: rebote 0.3s ease;
+            display: inline-block;
+        }
+
+        .progreso-container {
+            margin: 12px 0;
+        }
+        .progreso-label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #b85c00;
+            margin-bottom: 5px;
+        }
+        .barra-progreso {
+            background: #f0cfaa;
+            border-radius: 30px;
+            height: 20px;
+            overflow: hidden;
+        }
+        .barra-lleno {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            width: 0%;
+            height: 100%;
+            border-radius: 30px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .lista-detalle {
+            list-style: none;
+            max-height: 130px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding-right: 5px;
+            font-size: 0.85rem;
+        }
+        .lista-detalle li {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dotted #f0cfaa;
+            font-weight: bold;
+        }
+
+        .total-dinero {
+            background: #fff0d8;
+            padding: 8px 12px;
+            border-radius: 40px;
+            margin: 10px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+        .contador-unidades {
+            background: #fbebc6;
+            padding: 8px;
+            border-radius: 40px;
+            text-align: center;
+            font-weight: bold;
+            margin: 10px 0;
+            font-size: 1rem;
+        }
+
+        .don-cuco-consejo {
+            background: #fff0c0;
+            border-radius: 50px;
+            padding: 8px 12px;
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid #ffcc66;
+        }
+        .don-cuco-avatar {
+            font-size: 2rem;
+            animation: moverCola 0.8s infinite;
+        }
+        .don-cuco-mensaje {
+            font-size: 0.8rem;
+            color: #a5561c;
+            flex: 1;
+        }
+
+        .mensaje-estado {
+            padding: 10px;
+            border-radius: 40px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin: 10px 0;
+        }
+        .exito { background: #c8e6c9; color: #1f5e1a; border: 2px solid #8bc34a; animation: rebote 0.4s ease; }
+        .error { background: #ffe0cc; color: #c0392b; border: 2px solid #f7b28c; animation: temblor 0.3s ease; }
+        .neutro { background: #fce4b2; color: #a5561c; }
+
+        .boton-reiniciar {
+            background: linear-gradient(135deg, #ff9a3c, #ff6f00);
+            width: 100%;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.1s;
+        }
+        .boton-reiniciar:active { transform: scale(0.97); }
+
+        .boton-sugerencia {
+            background: #ffe1ae;
+            border: none;
+            margin-top: 6px;
+            margin-right: 6px;
+            padding: 6px 10px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: 0.1s;
+        }
+        .boton-sugerencia:active { transform: scale(0.95); }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ff0;
+            position: absolute;
+            animation: confeti 3s ease-in-out forwards;
+            z-index: 10000;
+        }
+        @keyframes confeti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(500px) rotate(360deg); opacity: 0; }
+        }
+
+        footer {
+            background: #fae6ce;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #8b5a2b;
+        }
+
+        @media (max-width: 950px) {
+            .grilla-productos { grid-template-columns: repeat(2, 1fr); }
+            .contenido-tienda { flex-direction: column; }
+            .resumen-zona { position: static; }
+        }
+        @media (max-width: 550px) {
+            .grilla-productos { grid-template-columns: 1fr; }
+            .don-cuco-header h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<button id="soundActivator" class="sound-activator">🔊 ¡Activar sonidos FUERTES de tienda! 🔊</button>
+
+<div class="tienda">
+    <div class="don-cuco-header" id="headerDonCuco">
+        <h1>Tienda Don Cuco</h1>
+        <div class="reto-badge">🎯 25 amigos • $15.000 🎯</div>
+    </div>
+
+    <div class="contenido-tienda">
+        <div class="productos-zona">
+            <h2>🍭 Elige tus antojitos 🍬</h2>
+            <div class="instruccion">
+                🔊 ¡BIP! ¡BIP! Cada producto suena FUERTE como escáner 🔊
+            </div>
+            <div class="grilla-productos" id="productosGrilla"></div>
+        </div>
+
+        <div class="resumen-zona">
+            <div class="resumen-caja">
+                <div class="titulo-resumen">
+                    🧺 ¡Mi Cesta Mágica! 🛒
+                </div>
+                
+                <div class="cesta-container" id="cestaContainer">
+                    <div class="cesta-icono">🧺✨</div>
+                    <div class="cesta-texto">¡Los productos caen aquí!</div>
+                    <div class="cesta-particulas" id="cestaParticulas"></div>
+                </div>
+
+                <div class="progreso-container">
+                    <div class="progreso-label">📦 Progreso de unidades</div>
+                    <div class="barra-progreso">
+                        <div class="barra-lleno" id="barraProgreso">0/25</div>
+                    </div>
+                </div>
+
+                <ul class="lista-detalle" id="listaCompras">
+                    <li>✨ ¡Agrega productos! ✨</li>
+                </ul>
+                
+                <div class="total-dinero">
+                    <span>💰 Total gastado:</span>
+                    <span id="totalPesos">$0</span>
+                </div>
+                <div class="contador-unidades">
+                    🧑‍🤝‍🧑 Unidades: <span id="totalUnidades">0</span> / 25
+                </div>
+
+                <div class="don-cuco-consejo" id="consejoDonCuco">
+                    <div class="don-cuco-avatar">🐕💬</div>
+                    <div class="don-cuco-mensaje" id="mensajeConsejo">¡Hola! Compra 25 productos sin pasarte de $15.000</div>
+                </div>
+
+                <div id="cajitaMensaje" class="mensaje-estado neutro">
+                    🧮 Elige 25 productos
+                </div>
+                
+                <button id="botonReset" class="boton-reiniciar">🔄 Vaciar todo</button>
+                <div style="text-align: center; margin-top: 10px;">
+                    <button id="sugerenciaOreo" class="boton-sugerencia">🍪 25 Oreo</button>
+                    <button id="sugerenciaPanelitasJugos" class="boton-sugerencia">🍬 20 Panelitas + 5 Jugos</button>
+                    <button id="sugerenciaPanesGalletas" class="boton-sugerencia">🥖 12 Panes + 13 Galletas</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>🌟 ¡BIP! ¡BIP! ¡Sonido FUERTE como en la tienda real! 🌟</footer>
+</div>
+
+<script>
+    // ========== SISTEMA DE SONIDOS (MÁS FUERTE) ==========
+    let sonidosActivados = false;
+    let audioContext = null;
+    
+    function initAudio() {
+        if (audioContext) return;
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    
+    // Efecto visual de BIP en el header
+    function efectoBipVisualHeader() {
+        const header = document.getElementById('headerDonCuco');
+        header.classList.add('bip-anim');
+        setTimeout(() => header.classList.remove('bip-anim'), 150);
+    }
+    
+    function efectoBipVisualBoton(button) {
+        if (button) {
+            button.classList.add('bip-boton');
+            setTimeout(() => button.classList.remove('bip-boton'), 150);
+        }
+    }
+    
+    // Reproducir sonido de "BIP" FUERTE (escáner de código de barras)
+    function playBeep(tipo = 'scan', elementoBoton = null) {
+        if (!sonidosActivados) return;
+        
+        if (!audioContext) {
+            initAudio();
+        }
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+        
+        // Efecto visual siempre
+        efectoBipVisualHeader();
+        if (elementoBoton) efectoBipVisualBoton(elementoBoton);
+        
+        try {
+            if (tipo === 'scan') {
+                // BIP FUERTE de escáner - frecuencia más aguda y volumen alto
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 1100; // Más agudo
+                gainNode.gain.value = 0.65; // ¡VOLUMEN MUCHO MÁS FUERTE!
+                oscillator.type = 'square'; // Sonido más metálico y notorio
+                
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.2);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.15);
+            } 
+            else if (tipo === 'remove') {
+                // BIP más grave para quitar productos
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 660;
+                gainNode.gain.value = 0.55; // Volumen fuerte
+                oscillator.type = 'square';
+                
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.15);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.12);
+            } 
+            else if (tipo === 'success') {
+                // Sonido de éxito doble BIP
+                const osc1 = audioContext.createOscillator();
+                const gain1 = audioContext.createGain();
+                osc1.connect(gain1);
+                gain1.connect(audioContext.destination);
+                osc1.frequency.value = 1200;
+                gain1.gain.value = 0.7;
+                osc1.type = 'sine';
+                gain1.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.18);
+                osc1.start();
+                osc1.stop(audioContext.currentTime + 0.15);
+                
+                setTimeout(() => {
+                    const osc2 = audioContext.createOscillator();
+                    const gain2 = audioContext.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(audioContext.destination);
+                    osc2.frequency.value = 1000;
+                    gain2.gain.value = 0.65;
+                    osc2.type = 'sine';
+                    gain2.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.25);
+                    osc2.start();
+                    osc2.stop(audioContext.currentTime + 0.3);
+                }, 120);
+            } 
+            else if (tipo === 'error') {
+                // Sonido de error (bajo y feo)
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.value = 330;
+                gainNode.gain.value = 0.5;
+                oscillator.type = 'sawtooth';
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.25);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.2);
+            }
+        } catch(e) {
+            console.log("Error reproduciendo sonido:", e);
+        }
+    }
+    
+    function activarSonidos() {
+        sonidosActivados = true;
+        initAudio();
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume();
+        }
+        playBeep('success');
+        const btn = document.getElementById('soundActivator');
+        btn.innerHTML = '🔊 ¡Sonidos FUERTES activados! BIP BIP 🔊';
+        btn.classList.add('activo');
+        setTimeout(() => {
+            btn.innerHTML = '✅ ¡Sonidos ON! (se escuchan fuerte) ✅';
+        }, 2500);
+        
+        const consejo = document.getElementById('mensajeConsejo');
+        consejo.innerHTML = '🎵 ¡BIP! ¡Los sonidos FUERTES ya funcionan! ¡A comprar! 🎵';
+        setTimeout(() => {
+            if (totalUnidades() === 0) {
+                consejo.innerHTML = '¡Hola! Compra 25 productos sin pasarte de $15.000';
+            }
+        }, 3000);
+    }
+    
+    // ========== RESTO DE LA APLICACIÓN ==========
+    const PRODUCTOS = [
+        { id: "oreo", nombre: "🍪 Oreo", precio: 600, emoji: "🍪", imagen: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Oreo-Two-Cookies.jpg/330px-Oreo-Two-Cookies.jpg" },
+        { id: "jugo", nombre: "🧃 CIFRUT", precio: 1000, emoji: "🧃", imagen: "https://exitocol.vteximg.com.br/arquivos/ids/27522570/JUGO-CITRUS-TETRAPACK-X250M-CIFRUT-250-ml-3260180_a.jpg?v=638829176851570000" },
+        { id: "panelita", nombre: "🍬 Panelita", precio: 400, emoji: "🍬", imagen: "https://ricuracostena.com.co/wp-content/uploads/2024/03/IMG_20240319_111849a-600x600.jpg" },
+        { id: "pan", nombre: "🥖 Pan", precio: 1200, emoji: "🥖", imagen: "https://servipan.com.co/wp-content/uploads/2023/10/pan-de-extra-queso-x-35g-1024x1024.webp" }
+    ];
+
+    let cantidades = { oreo: 0, jugo: 0, panelita: 0, pan: 0 };
+    let confettiActivo = false;
+
+    function lanzarConfetti() {
+        if (confettiActivo) return;
+        confettiActivo = true;
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * window.innerWidth + 'px';
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            confetti.style.width = Math.random() * 12 + 4 + 'px';
+            confetti.style.height = Math.random() * 12 + 4 + 'px';
+            confetti.style.animationDelay = Math.random() * 0.5 + 's';
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 3000);
+        }
+        setTimeout(() => { confettiActivo = false; }, 1000);
+    }
+
+    function volarACesta(elementoOrigen, productoEmoji) {
+        const rectOrigen = elementoOrigen.getBoundingClientRect();
+        const cestaContainer = document.getElementById('cestaContainer');
+        const rectDestino = cestaContainer.getBoundingClientRect();
+        
+        const volador = document.createElement('div');
+        volador.className = 'item-volador';
+        volador.innerHTML = productoEmoji;
+        volador.style.left = rectOrigen.left + (rectOrigen.width / 2) - 25 + 'px';
+        volador.style.top = rectOrigen.top + (rectOrigen.height / 2) - 25 + 'px';
+        document.body.appendChild(volador);
+        
+        const destinoX = rectDestino.left + (rectDestino.width / 2) - 25;
+        const destinoY = rectDestino.top + (rectDestino.height / 2) - 20;
+        
+        setTimeout(() => {
+            volador.style.transform = `translate(${destinoX - (rectOrigen.left + (rectOrigen.width / 2) - 25)}px, ${destinoY - (rectOrigen.top + (rectOrigen.height / 2) - 25)}px) scale(0.2)`;
+            volador.style.opacity = '0.5';
+        }, 10);
+        
+        setTimeout(() => {
+            volador.remove();
+            agregarParticulaCesta(productoEmoji);
+        }, 600);
+    }
+    
+    function agregarParticulaCesta(emoji) {
+        const cestaParticulas = document.getElementById('cestaParticulas');
+        const particula = document.createElement('span');
+        particula.className = 'mini-item';
+        particula.innerHTML = emoji;
+        cestaParticulas.appendChild(particula);
+        while (cestaParticulas.children.length > 35) {
+            cestaParticulas.removeChild(cestaParticulas.firstChild);
+        }
+        cestaParticulas.scrollTop = cestaParticulas.scrollHeight;
+        
+        const cestaIcono = document.querySelector('.cesta-icono');
+        cestaIcono.style.transform = 'scale(1.3)';
+        setTimeout(() => { cestaIcono.style.transform = 'scale(1)'; }, 200);
+    }
+    
+    function limpiarCestaParticulas() {
+        document.getElementById('cestaParticulas').innerHTML = '';
+    }
+    
+    function actualizarParticulasDesdeCantidades() {
+        limpiarCestaParticulas();
+        const orden = ['oreo', 'panelita', 'jugo', 'pan'];
+        for (let id of orden) {
+            const prod = PRODUCTOS.find(p => p.id === id);
+            const cantidad = cantidades[id];
+            if (cantidad > 0 && prod) {
+                for (let i = 0; i < Math.min(cantidad, 35); i++) {
+                    const particula = document.createElement('span');
+                    particula.className = 'mini-item';
+                    particula.innerHTML = prod.emoji;
+                    document.getElementById('cestaParticulas').appendChild(particula);
+                }
+            }
+        }
+    }
+
+    function totalUnidades() {
+        return Object.values(cantidades).reduce((a, b) => a + b, 0);
+    }
+    function totalPesos() {
+        return cantidades.oreo * 600 + cantidades.jugo * 1000 + cantidades.panelita * 400 + cantidades.pan * 1200;
+    }
+
+    function actualizarInterfaz() {
+        for (let p of PRODUCTOS) {
+            const input = document.getElementById(`input-${p.id}`);
+            if (input) input.value = cantidades[p.id];
+            const subtotalSpan = document.getElementById(`sub-${p.id}`);
+            if (subtotalSpan) subtotalSpan.innerText = `$${(cantidades[p.id] * p.precio).toLocaleString()}`;
+            const btnMinus = document.getElementById(`minus-${p.id}`);
+            if (btnMinus) btnMinus.disabled = (cantidades[p.id] === 0);
+        }
+        
+        const listaHtml = [];
+        for (let p of PRODUCTOS) {
+            let q = cantidades[p.id];
+            if (q > 0) {
+                let nombreUnidad = p.id === "panelita" ? "panelitas" : (p.id === "jugo" ? "jugos" : (p.id === "oreo" ? "galletas" : "panes"));
+                if (q === 1) nombreUnidad = nombreUnidad.slice(0, -1);
+                listaHtml.push(`<li><span>${p.emoji} ${q} ${nombreUnidad}</span><span>$${(q * p.precio).toLocaleString()}</span></li>`);
+            }
+        }
+        document.getElementById("listaCompras").innerHTML = listaHtml.length ? listaHtml.join("") : "<li>🛒 ¡Aún no hay nada! ➕</li>";
+        
+        const totalUni = totalUnidades();
+        const totalMoney = totalPesos();
+        document.getElementById("totalUnidades").innerText = totalUni;
+        document.getElementById("totalPesos").innerText = totalMoney.toLocaleString();
+        
+        const porcentaje = (totalUni / 25) * 100;
+        const barra = document.getElementById("barraProgreso");
+        barra.style.width = Math.min(porcentaje, 100) + '%';
+        barra.innerText = totalUni + '/25';
+        
+        const msgDiv = document.getElementById("cajitaMensaje");
+        const consejoDiv = document.getElementById("mensajeConsejo");
+        
+        if (totalUni === 25 && totalMoney <= 15000) {
+            if (totalMoney === 15000) {
+                msgDiv.innerHTML = "🎉🎉 ¡EXACTO! ¡Eres un genio de las compras! 🎉🎉";
+                lanzarConfetti();
+                consejoDiv.innerHTML = "¡Perfecto! Usaste todo el dinero. ¡Don Cuco te felicita! 🎊";
+                if (sonidosActivados) playBeep('success');
+            } else {
+                msgDiv.innerHTML = `✅ ¡COMPRA VÁLIDA! Gastaste $${totalMoney.toLocaleString()}. ¡Sobrante: $${(15000 - totalMoney).toLocaleString()}! 🎈`;
+                consejoDiv.innerHTML = "¡Muy bien! Compraste para todos y hasta te sobró dinero. ✅";
+                if (sonidosActivados) playBeep('success');
+            }
+            msgDiv.className = "mensaje-estado exito";
+        } 
+        else if (totalUni > 25) {
+            msgDiv.innerHTML = "😅 ¡Muchas unidades! Deben ser 25 exactos. Quita algunas.";
+            msgDiv.className = "mensaje-estado error";
+            consejoDiv.innerHTML = "¡Ups! Hay demasiados productos. Recuerda: 25 amigos = 25 productos 😊";
+            if (sonidosActivados) playBeep('error');
+        }
+        else if (totalMoney > 15000) {
+            msgDiv.innerHTML = "💸 ¡Te pasaste del presupuesto! Prueba con productos más baratos.";
+            msgDiv.className = "mensaje-estado error";
+            consejoDiv.innerHTML = "¡Cuidado! Gastaste más de $15.000. Prueba con más panelitas (son más baratas) 💡";
+            if (sonidosActivados) playBeep('error');
+        }
+        else if (totalUni < 25) {
+            const faltan = 25 - totalUni;
+            msgDiv.innerHTML = `🧸 Faltan ${faltan} producto(s). ¡Agrega más! 🧸`;
+            msgDiv.className = "mensaje-estado neutro";
+            consejoDiv.innerHTML = `¡Vamos! Necesitas ${faltan} producto(s) más para llegar a 25. ¡Tú puedes! 🚀`;
+        }
+        
+        actualizarParticulasDesdeCantidades();
+    }
+    
+    function setCantidad(id, valor, eventoOrigen = null, botonElemento = null) {
+        const viejaCantidad = cantidades[id];
+        if (valor < 0) valor = 0;
+        if (valor > 40) valor = 40;
+        
+        const delta = valor - viejaCantidad;
+        
+        if (sonidosActivados && delta !== 0) {
+            if (delta > 0) {
+                playBeep('scan', botonElemento);
+            } else if (delta < 0) {
+                playBeep('remove', botonElemento);
+            }
+        }
+        
+        if (delta > 0 && eventoOrigen) {
+            const producto = PRODUCTOS.find(p => p.id === id);
+            if (producto) {
+                let elementoVuelo = eventoOrigen.target;
+                if (elementoVuelo && (elementoVuelo.nodeName === 'BUTTON')) {
+                    volarACesta(elementoVuelo, producto.emoji);
+                } else {
+                    const tarjeta = document.getElementById(`card-${id}`);
+                    if (tarjeta) volarACesta(tarjeta, producto.emoji);
+                }
+            }
+        }
+        
+        cantidades[id] = valor;
+        actualizarInterfaz();
+    }
+    
+    function ajustarCantidad(id, delta, evento) {
+        let nueva = cantidades[id] + delta;
+        let boton = evento ? evento.target : null;
+        setCantidad(id, nueva, evento, boton);
+    }
+    
+    function reiniciarTodo() {
+        for (let p of PRODUCTOS) cantidades[p.id] = 0;
+        actualizarInterfaz();
+        if (sonidosActivados) playBeep('remove');
+    }
+    
+    function construirTienda() {
+        const contenedor = document.getElementById("productosGrilla");
+        contenedor.innerHTML = "";
+        for (let prod of PRODUCTOS) {
+            const card = document.createElement("div");
+            card.className = "tarjeta-producto";
+            card.id = `card-${prod.id}`;
+            
+            const img = document.createElement("img");
+            img.src = prod.imagen;
+            img.className = "imagen-producto";
+            img.alt = prod.nombre;
+            img.onerror = () => { img.style.display = 'none'; };
+            
+            const nombre = document.createElement("div");
+            nombre.className = "nombre-producto";
+            nombre.innerText = prod.nombre;
+            
+            const precioDiv = document.createElement("div");
+            precioDiv.className = "precio";
+            precioDiv.innerText = `$ ${prod.precio.toLocaleString()}`;
+            
+            const control = document.createElement("div");
+            control.className = "control-cantidad";
+            
+            const btnMenos = document.createElement("button");
+            btnMenos.innerText = "−";
+            btnMenos.id = `minus-${prod.id}`;
+            btnMenos.addEventListener("click", (e) => ajustarCantidad(prod.id, -1, e));
+            
+            const inputNum = document.createElement("input");
+            inputNum.type = "number";
+            inputNum.className = "cantidad-input";
+            inputNum.id = `input-${prod.id}`;
+            inputNum.value = "0";
+            inputNum.min = "0";
+            inputNum.max = "40";
+            inputNum.addEventListener("input", (e) => {
+                let val = parseInt(e.target.value);
+                if (isNaN(val)) val = 0;
+                setCantidad(prod.id, val, e);
+            });
+            
+            const btnMas = document.createElement("button");
+            btnMas.innerText = "+";
+            btnMas.addEventListener("click", (e) => ajustarCantidad(prod.id, 1, e));
+            
+            control.appendChild(btnMenos);
+            control.appendChild(inputNum);
+            control.appendChild(btnMas);
+            
+            const subtotal = document.createElement("div");
+            subtotal.className = "subtotal-producto";
+            subtotal.innerHTML = `Subtotal: <span id="sub-${prod.id}">$0</span>`;
+            
+            card.appendChild(img);
+            card.appendChild(nombre);
+            card.appendChild(precioDiv);
+            card.appendChild(control);
+            card.appendChild(subtotal);
+            contenedor.appendChild(card);
+        }
+        actualizarInterfaz();
+    }
+    
+    window.addEventListener("DOMContentLoaded", () => {
+        construirTienda();
+        document.getElementById("botonReset").addEventListener("click", reiniciarTodo);
+        document.getElementById("sugerenciaOreo").addEventListener("click", () => { 
+            reiniciarTodo(); 
+            cantidades.oreo = 25; 
+            actualizarInterfaz();
+            if (sonidosActivados) playBeep('success');
+        });
+        document.getElementById("sugerenciaPanelitasJugos").addEventListener("click", () => { 
+            reiniciarTodo(); 
+            cantidades.panelita = 20; 
+            cantidades.jugo = 5; 
+            actualizarInterfaz();
+            if (sonidosActivados) playBeep('success');
+        });
+        document.getElementById("sugerenciaPanesGalletas").addEventListener("click", () => { 
+            reiniciarTodo(); 
+            cantidades.pan = 12; 
+            cantidades.oreo = 13; 
+            actualizarInterfaz();
+        });
+        
+        document.getElementById("soundActivator").addEventListener("click", activarSonidos);
+    });
+</script>
+</body>
+</html>
